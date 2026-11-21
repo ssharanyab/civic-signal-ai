@@ -1,0 +1,14 @@
+
+{
+  "incidents": [
+    {
+      "incident_id": 1,
+      "category": "POTHOLE",
+      "description": "Large pothole near a bus stop in Koramangala, Bengaluru.",
+      "latitude": 12.9352,
+      "longitude": 77.6145,
+      "report_ids": [1, 2, 3, 4],
+      "status": "REPORTED"
+    }
+  ]
+}
