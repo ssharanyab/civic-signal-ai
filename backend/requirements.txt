@@ -1,0 +1,20 @@
+
+# Google AI and agent framework
+google-adk
+google-genai
+
+# Environment configuration
+python-dotenv
+
+# Data validation and API
+pydantic
+fastapi
+uvicorn[standard]
+python-multipart
+
+# Image processing
+Pillow
+
+# Testing
+pytest
+httpx
