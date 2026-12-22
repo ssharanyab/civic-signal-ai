@@ -1,5 +1,7 @@
+from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel, Field
+
+from pydantic import BaseModel, ConfigDict, Field
 
 CivicCategory = Literal[
     "ROADS",
@@ -9,29 +11,70 @@ CivicCategory = Literal[
     "DRAINAGE",
     "TREES",
     "TRAFFIC",
+    "PUBLIC_SAFETY",
     "OTHER",
 ]
 
+
 class IntakeResult(BaseModel):
-    category: CivicCategory = Field(
-        description="Category of the civic issue"
+    """What the Intake agent must return."""
+
+    category: CivicCategory = Field(description="Category of the civic issue")
+    subtype: str = Field(description="Specific problem, e.g. POTHOLE or SIGNAL_FAILURE")
+    severity: int = Field(ge=1, le=3, description="1 low, 2 moderate, 3 high")
+    summary: str = Field(description="One factual sentence in English")
+    language: str = Field(description="Main language the citizen used, or 'none'")
+    is_emergency: bool = Field(
+        description="True if people may be in immediate danger or a crime is in progress"
     )
-    subtype: str = Field(
-        description="Specific type of the civic issue"
+    needs_clarification: bool = Field(
+        description="True if there is too little information to classify the issue reliably"
     )
-    severity: int = Field(
-        ge=1,
-        le=3,
-        description="Severity rating from 1 to 3"
+    clarification_question: str | None = Field(
+        default=None, description="One short question for the citizen, in their language"
     )
-    summary: str = Field(
-        description="Brief summary of the civic issue"
+
+
+class EmergencyNotice(BaseModel):
+    call: str = "112"
+    message: str = (
+        "This may be an emergency. Call 112 now. "
+        "CivicSignal does not contact emergency services for you."
     )
-    visual_signature: str = Field(
-        description= ("Distinctive visible physical characteristics"
-            "useful for comparing reports of the same issue."
-        )
-    )
-    need_clarification: bool = Field(
-        description="Indicates if the issue needs further clarification"
-    )
+
+
+class ClarificationIn(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class AttachmentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    kind: str
+    mime_type: str
+    size_bytes: int
+
+
+class EventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    type: str
+    details: dict
+    created_at: datetime
+
+
+class ReportOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    status: str
+    description: str
+    latitude: float
+    longitude: float
+    analysis: IntakeResult | None
+    # Always present, whatever the rules or the AI decide.
+    safety_notice: str = "In danger? Call 112 now."
+    emergency: EmergencyNotice | None = None
+    attachments: list[AttachmentOut]
+    events: list[EventOut]
+    created_at: datetime
