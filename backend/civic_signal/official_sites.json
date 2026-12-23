@@ -1,0 +1,129 @@
+{
+  "area": "Bengaluru",
+  "note": "Starting pages only. Contacts are never stored here: the agent must read them from the live site. Checked by hand on 2026-12-22.",
+  "responsibility_facts": [
+    {
+      "fact": "Streetlights are installed and maintained by GBA and its contractors, not by BESCOM, which supplies the power.",
+      "source": "https://www.countryandpolitics.in/2026/10/22/gba-sets-october-31-deadline-for-led-streetlights-fines-contractors-rs-93-67-lakh-for-maintenance-failures/",
+      "source_type": "news report of GBA and minister statements, not an official page",
+      "checked_on": "2026-12-22",
+      "why_needed": "Without it the model chose BESCOM in 8 of 8 tries."
+    },
+    {
+      "fact": "Solid waste, such as garbage collection, roadside garbage and construction debris, is handled by BSWML, not by GBA directly.",
+      "source": "https://bswml.karnataka.gov.in/en",
+      "source_type": "BSWML's official site: it describes its work as solid waste management and lists waste collection and construction waste services. 'Not by GBA directly' is our reading of it.",
+      "checked_on": "2026-12-23",
+      "why_needed": "Without it the model chose GBA in 3 of 4 tries for burning garbage."
+    },
+    {
+      "fact": "Dangerous trees and branches on public roads are reported to GBA. The Forest Department helps to remove them, but GBA takes the citizen's report.",
+      "source": "https://newsfirstprime.com/bengaluru/after-malleswaram-fire-scare-gba-moves-to-cut-dangerous-dry-tree-branches-11078097",
+      "source_type": "news report of 2026-02-05 that names no official, not an official page",
+      "checked_on": "2026-12-23",
+      "why_needed": "Without it the model switched between FOREST and GBA for the same complaint."
+    }
+  ],
+  "authorities": [
+    {
+      "id": "GBA",
+      "name": "Greater Bengaluru Authority and its city corporations (formerly BBMP)",
+      "start_url": "https://ipgrs.karnataka.gov.in",
+      "note": "Its own site has no text we can read. This portal lists its helpline under the old name BBMP.",
+      "own_sites": [
+        "bbmp.gov.in",
+        "gba.karnataka.gov.in"
+      ],
+      "aliases": [
+        "GBA",
+        "BBMP",
+        "Greater Bengaluru Authority"
+      ]
+    },
+    {
+      "id": "BSWML",
+      "name": "Bengaluru Solid Waste Management Limited",
+      "start_url": "https://bswml.karnataka.gov.in/174/register-complaint/en",
+      "own_sites": [
+        "bswml.karnataka.gov.in"
+      ],
+      "aliases": [
+        "BSWML",
+        "Solid Waste Management"
+      ]
+    },
+    {
+      "id": "BWSSB",
+      "name": "Bangalore Water Supply and Sewerage Board",
+      "start_url": "https://bwssb.karnataka.gov.in/en",
+      "own_sites": [
+        "bwssb.karnataka.gov.in",
+        "bwssb.gov.in"
+      ],
+      "aliases": [
+        "BWSSB"
+      ]
+    },
+    {
+      "id": "BESCOM",
+      "name": "Bangalore Electricity Supply Company",
+      "start_url": "https://bescom.karnataka.gov.in/en",
+      "own_sites": [
+        "bescom.karnataka.gov.in"
+      ],
+      "aliases": [
+        "BESCOM"
+      ]
+    },
+    {
+      "id": "BTP",
+      "name": "Bengaluru Traffic Police",
+      "start_url": "https://btp.karnataka.gov.in/en",
+      "own_sites": [
+        "btp.karnataka.gov.in",
+        "btp.gov.in"
+      ],
+      "aliases": [
+        "BTP",
+        "Traffic"
+      ]
+    },
+    {
+      "id": "KSPCB",
+      "name": "Karnataka State Pollution Control Board",
+      "start_url": "https://kspcb.karnataka.gov.in",
+      "own_sites": [
+        "kspcb.karnataka.gov.in",
+        "kspcb.gov.in"
+      ],
+      "aliases": [
+        "KSPCB",
+        "Pollution Control Board"
+      ]
+    },
+    {
+      "id": "FOREST",
+      "name": "Karnataka Forest Department",
+      "start_url": "https://aranya.gov.in/aranyacms/English/Home.aspx",
+      "own_sites": [
+        "aranya.gov.in",
+        "forest.karnataka.gov.in"
+      ],
+      "aliases": [
+        "Forest"
+      ]
+    },
+    {
+      "id": "IPGRS",
+      "name": "Karnataka Integrated Public Grievance Redressal System",
+      "start_url": "https://ipgrs.karnataka.gov.in",
+      "own_sites": [
+        "ipgrs.karnataka.gov.in"
+      ],
+      "aliases": [
+        "iPGRS",
+        "Praja Seve"
+      ]
+    }
+  ]
+}

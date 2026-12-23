@@ -9,7 +9,7 @@ from PIL import Image
 
 from civic_signal.api import create_app
 from civic_signal.config import Settings
-from civic_signal.schemas import IntakeResult
+from civic_signal.schemas import AuthorityResult, IntakeResult, OfficialContact
 
 BACKEND = Path(__file__).resolve().parents[1]
 
@@ -42,6 +42,40 @@ class FakeAnalyser:
         return outcome
 
 
+class FakeFinder:
+    """MOCK: stands in for the Authority Finder. The contact below is not real."""
+
+    def __init__(self):
+        self.outcome = AuthorityResult(
+            found=True,
+            authority_id="GBA",
+            authority_name="Mock authority",
+            reason="Mock reason",
+            contacts=[
+                OfficialContact(
+                    channel="PHONE",
+                    value="0000",
+                    quote="Mock helpline 0000",
+                    source_url="https://mock.gov.in/",
+                    checked_at="2026-12-22T00:00:00Z",
+                )
+            ],
+            rejected_contacts=0,
+        )
+        self.calls = []
+
+    async def find(self, issue):
+        self.calls.append(issue)
+        if isinstance(self.outcome, Exception):
+            raise self.outcome
+        return self.outcome
+
+
+@pytest.fixture
+def finder():
+    return FakeFinder()
+
+
 @pytest.fixture
 def settings(tmp_path):
     return Settings(
@@ -67,8 +101,8 @@ def analyser():
 
 
 @pytest.fixture
-def client(settings, migrated, analyser):
-    with TestClient(create_app(settings, analyser)) as test_client:
+def client(settings, migrated, analyser, finder):
+    with TestClient(create_app(settings, analyser, finder)) as test_client:
         yield test_client
 
 

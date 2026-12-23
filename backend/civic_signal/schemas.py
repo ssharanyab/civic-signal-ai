@@ -35,6 +35,51 @@ class IntakeResult(BaseModel):
     )
 
 
+AuthorityId = Literal["GBA", "BSWML", "BWSSB", "BESCOM", "BTP", "KSPCB", "FOREST", "IPGRS"]
+Channel = Literal["PHONE", "EMAIL", "WHATSAPP", "WEB_FORM"]
+
+
+class ContactProposal(BaseModel):
+    channel: Channel
+    value: str = Field(description="The phone number, email address or form address")
+    quote: str = Field(description="Exact words copied from the page, including the contact")
+    source_url: str = Field(description="Address of the page, as returned by read_page")
+
+
+class AuthorityProposal(BaseModel):
+    """What the Authority Finder agent returns. Not trusted until it has been checked."""
+
+    # The reason comes first on purpose: the model must think before it commits to an answer.
+    reason: str = Field(
+        description="First compare the plausible authorities, then conclude, in 1-3 sentences"
+    )
+    authority_id: AuthorityId = Field(description="The authority the reason concluded on")
+    found: bool = Field(
+        description="True only if an official contact for that authority was read on a page"
+    )
+    contacts: list[ContactProposal] = Field(default_factory=list, max_length=4)
+
+
+class OfficialContact(BaseModel):
+    channel: Channel
+    value: str
+    quote: str
+    source_url: str
+    checked_at: datetime
+
+
+class AuthorityResult(BaseModel):
+    """Contacts here were found, word for word, on an official page."""
+
+    found: bool
+    authority_id: AuthorityId
+    authority_name: str
+    # The match itself is the AI's judgement; only the contacts are checked by code.
+    reason: str
+    contacts: list[OfficialContact]
+    rejected_contacts: int = Field(description="Contacts the AI gave that failed the check")
+
+
 class EmergencyNotice(BaseModel):
     call: str = "112"
     message: str = (
@@ -72,9 +117,11 @@ class ReportOut(BaseModel):
     latitude: float
     longitude: float
     analysis: IntakeResult | None
+    authority: AuthorityResult | None
     # Always present, whatever the rules or the AI decide.
     safety_notice: str = "In danger? Call 112 now."
     emergency: EmergencyNotice | None = None
+    message: str | None = Field(default=None, description="What to tell the citizen now")
     attachments: list[AttachmentOut]
     events: list[EventOut]
     created_at: datetime

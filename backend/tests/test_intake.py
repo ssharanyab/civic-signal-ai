@@ -10,7 +10,8 @@ from google.genai.errors import APIError
 from pydantic import PrivateAttr
 
 from civic_signal.agent import build_intake_agent
-from civic_signal.intake import AdkAnalyser, IntakeError, Media
+from civic_signal.intake import AdkAnalyser, Media
+from civic_signal.llm import AgentError
 
 
 class MockLlm(BaseLlm):
@@ -67,6 +68,6 @@ async def test_reports_do_not_share_memory():
     ],
 )
 async def test_failures_become_safe_codes(model, timeout, code):
-    with pytest.raises(IntakeError) as caught:
+    with pytest.raises(AgentError) as caught:
         await analyser(model, timeout).analyse("x", [])
     assert caught.value.code == code

@@ -1,10 +1,10 @@
 """The Intake agent. `root_agent` is the name ADK's own tools look for."""
 
 from google.adk.agents import LlmAgent
-from google.adk.models import BaseLlm, Gemini
+from google.adk.models import BaseLlm
 from google.genai import types
 
-from .config import Settings
+from .llm import default_model
 from .schemas import IntakeResult
 
 INTAKE_INSTRUCTION = """
@@ -21,8 +21,10 @@ Fields:
   or obstruction.
 - summary: one factual sentence in English.
 - language: the main language the citizen used, or "none".
-- is_emergency: true if people may be in immediate danger or a crime is in progress.
-  When unsure, answer true.
+- is_emergency: true if someone is hurt or in danger right now, or a crime is in progress:
+  a fight, a fire, a person trapped, a live wire within reach. An ordinary civic fault, even a
+  serious or unhealthy one such as a pothole or overflowing sewage, is not an emergency: use
+  severity for that. If you are unsure whether a person is in danger right now, answer true.
 - needs_clarification: true if you cannot tell what the problem is.
 - clarification_question: when needs_clarification is true, one short question in the
   citizen's language. Otherwise null.
@@ -41,11 +43,7 @@ Rules:
 def build_intake_agent(model: str | BaseLlm | None = None) -> LlmAgent:
     return LlmAgent(
         name="intake_agent",
-        model=model
-        or Gemini(
-            model=Settings().gemini_model,
-            retry_options=types.HttpRetryOptions(attempts=3, initial_delay=1),
-        ),
+        model=model or default_model(),
         description="Turns a citizen's text, photo, video or voice note into a structured report.",
         instruction=INTAKE_INSTRUCTION,
         output_schema=IntakeResult,

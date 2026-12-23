@@ -33,6 +33,8 @@ class ReportStatus(StrEnum):
     NEEDS_CLARIFICATION = "NEEDS_CLARIFICATION"
     EMERGENCY = "EMERGENCY"
     ANALYSIS_FAILED = "ANALYSIS_FAILED"
+    AUTHORITY_FOUND = "AUTHORITY_FOUND"
+    AUTHORITY_NOT_FOUND = "AUTHORITY_NOT_FOUND"
 
 
 def new_id() -> str:
@@ -63,6 +65,7 @@ class Report(Base):
     # The citizen reviewed the 112 notice and said this is not an emergency.
     not_emergency: Mapped[bool] = mapped_column(default=False)
     analysis: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    authority: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now, onupdate=now)
 

@@ -12,13 +12,16 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session, sessionmaker
 
 from .agent import build_intake_agent
+from .authority import AuthorityFinder, Finder, in_area
 from .config import Settings
 from .database import make_engine
-from .intake import AdkAnalyser, Analyser, IntakeError, Media, UnconfiguredAnalyser
+from .intake import AdkAnalyser, Analyser, Media, UnconfiguredAnalyser
+from .llm import AgentError
 from .media import MAX_FILES, MAX_TOTAL_BYTES, CheckedMedia, MediaError, check_media
 from .models import Attachment, Event, Report, ReportStatus, new_id
+from .official_web import OfficialWeb
 from .safety import looks_like_emergency
-from .schemas import ClarificationIn, EmergencyNotice, ReportOut
+from .schemas import ClarificationIn, EmergencyNotice, IntakeResult, ReportOut
 
 logger = logging.getLogger("civic_signal")
 
@@ -42,7 +45,12 @@ SessionDep = Annotated[Session, Depends(get_session)]
 ReportDep = Annotated[Report, Depends(get_report)]
 
 
-def create_app(settings: Settings | None = None, analyser: Analyser | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    analyser: Analyser | None = None,
+    finder: Finder | None = None,
+) -> FastAPI:
+    _show_logs()
     settings = settings or Settings()
     if analyser is None:
         if settings.gemini_api_key:
@@ -50,6 +58,7 @@ def create_app(settings: Settings | None = None, analyser: Analyser | None = Non
         else:
             logger.warning("GEMINI_API_KEY is empty: reports are saved but not analysed")
             analyser = UnconfiguredAnalyser()
+    finder = finder or AuthorityFinder(OfficialWeb(), settings.authority_timeout_seconds)
     engine = make_engine(settings.database_url)
 
     @asynccontextmanager
@@ -159,7 +168,42 @@ def create_app(settings: Settings | None = None, analyser: Analyser | None = Non
         await _analyse(request, session, report)
         return _to_out(report)
 
+    @app.post("/reports/{report_id}/authority")
+    async def find_authority(session: SessionDep, report: ReportDep) -> ReportOut:
+        if report.status not in {ReportStatus.ANALYSED, ReportStatus.AUTHORITY_NOT_FOUND}:
+            raise HTTPException(409, "This report is not ready for an authority search.")
+        if not in_area(report.latitude, report.longitude):
+            raise HTTPException(422, "Authority search only covers Bengaluru for now.")
+        if isinstance(analyser, UnconfiguredAnalyser):
+            raise HTTPException(503, "The AI is not configured.")
+        try:
+            result = await finder.find(IntakeResult.model_validate(report.analysis))
+        except AgentError as error:
+            logger.warning("authority search failed report=%s code=%s", report.id, error.code)
+            report.events.append(
+                Event(type="AUTHORITY_SEARCH_FAILED", details={"code": error.code})
+            )
+            session.commit()
+            return _to_out(report)
+        report.authority = result.model_dump(mode="json")
+        report.status = (
+            ReportStatus.AUTHORITY_FOUND if result.found else ReportStatus.AUTHORITY_NOT_FOUND
+        )
+        details = {"id": result.authority_id, "rejected_contacts": result.rejected_contacts}
+        report.events.append(Event(type=str(report.status), details=details))
+        session.commit()
+        return _to_out(report)
+
     return app
+
+
+def _show_logs() -> None:
+    # Uvicorn only sets up its own loggers; without this, AI timings would be invisible.
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
 
 
 async def _read_files(files: list[UploadFile]) -> list[CheckedMedia]:
@@ -205,8 +249,8 @@ async def _analyse(request: Request, session: Session, report: Report) -> None:
             for a in report.attachments
         ]
         result = await request.app.state.analyser.analyse(report.description, media)
-    except (IntakeError, OSError) as error:
-        code = error.code if isinstance(error, IntakeError) else "MEDIA_MISSING"
+    except (AgentError, OSError) as error:
+        code = error.code if isinstance(error, AgentError) else "MEDIA_MISSING"
         # Log the ID and code only, never what the citizen wrote.
         logger.warning("analysis failed report=%s code=%s", report.id, code)
         report.status = ReportStatus.ANALYSIS_FAILED
@@ -232,4 +276,16 @@ def _to_out(report: Report) -> ReportOut:
     ai_says_emergency = out.analysis is not None and out.analysis.is_emergency
     if report.status == ReportStatus.EMERGENCY or ai_says_emergency:
         out.emergency = EmergencyNotice()
+    out.message = _message(report)
     return out
+
+
+def _message(report: Report) -> str | None:
+    last = report.events[-1] if report.events else None
+    if last and last.type in {"ANALYSIS_FAILED", "AUTHORITY_SEARCH_FAILED"}:
+        if last.details.get("code") == "AI_TIMEOUT":
+            return "Your report is saved. This is taking longer than usual. Please try again."
+        return "Your report is saved, but this step did not work. Please try again later."
+    if report.status == ReportStatus.AUTHORITY_NOT_FOUND:
+        return "We could not find an official contact, so we are not showing a guess."
+    return None

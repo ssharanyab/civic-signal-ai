@@ -8,7 +8,7 @@ from PIL import Image
 
 from civic_signal import api
 from civic_signal.api import create_app
-from civic_signal.intake import IntakeError
+from civic_signal.llm import AgentError
 
 PLACE = {"latitude": 12.9352, "longitude": 77.6145}
 WAV = b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\0" * 40
@@ -133,7 +133,7 @@ def test_clarification_adds_detail_and_analyses_again(client, analyser):
 
 
 def test_ai_failure_keeps_the_report_and_retry_works(client, analyser):
-    analyser.outcomes = [IntakeError("AI_UNAVAILABLE"), result()]
+    analyser.outcomes = [AgentError("AI_UNAVAILABLE"), result()]
     body = submit(client, PLACE | {"description": "Water leak"}, files={"files": ("a.wav", WAV)})
     assert (body["status"], body["analysis"]) == ("ANALYSIS_FAILED", None)
     body = client.post(f"/reports/{body['id']}/analyse").json()
@@ -156,3 +156,38 @@ def test_unknown_report_is_404(client):
 
 def test_migrations_match_the_models(migrated):
     command.check(migrated)
+
+
+def find_authority(client, data):
+    body = submit(client, PLACE | data)
+    return client.post(f"/reports/{body['id']}/authority")
+
+
+def test_authority_is_found_and_saved(client):
+    body = find_authority(client, {"description": "Streetlight is off"}).json()
+    assert body["status"] == "AUTHORITY_FOUND"
+    assert body["authority"]["contacts"][0]["source_url"] == "https://mock.gov.in/"
+    assert client.get(f"/reports/{body['id']}").json() == body
+    assert client.post(f"/reports/{body['id']}/authority").status_code == 409
+
+
+def test_no_contact_is_said_plainly_and_can_be_retried(client, finder):
+    finder.outcome = finder.outcome.model_copy(update={"found": False, "contacts": []})
+    body = find_authority(client, {"description": "Streetlight is off"}).json()
+    assert body["status"] == "AUTHORITY_NOT_FOUND"
+    assert "not showing a guess" in body["message"]
+    assert client.post(f"/reports/{body['id']}/authority").status_code == 200
+
+
+def test_slow_search_keeps_the_report_and_tells_the_citizen(client, finder):
+    finder.outcome = AgentError("AI_TIMEOUT")
+    body = find_authority(client, {"description": "Streetlight is off"}).json()
+    assert (body["status"], body["authority"]) == ("ANALYSED", None)
+    assert "taking longer than usual" in body["message"]
+
+
+def test_emergencies_and_other_cities_get_no_authority_search(client, finder):
+    assert find_authority(client, {"description": "A shop is on fire"}).status_code == 409
+    delhi = {"latitude": 28.61, "longitude": 77.2, "description": "Streetlight is off"}
+    assert find_authority(client, delhi).status_code == 422
+    assert finder.calls == []
