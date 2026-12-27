@@ -1,0 +1,635 @@
+{
+  "run_at": "2026-12-26T04:18:32.757590+00:00",
+  "system": "two_agents",
+  "round": 3,
+  "complaints_file": "new_complaints.csv",
+  "model": "gemini-3.5-flash-lite",
+  "fallback_model": "gemini-3.1-flash-lite",
+  "data": "synthetic complaints; see evaluation/README.md for how labels were made",
+  "summary": {
+    "complaints": 20,
+    "category_correct": 19,
+    "authority_correct": 20,
+    "right_authority_with_checked_contact": 17,
+    "contacts_rejected_by_code": 11,
+    "errors": 0,
+    "median_seconds": 5.7,
+    "slowest_seconds": 13.79,
+    "ai_calls": 76,
+    "tokens": 229729
+  },
+  "records": [
+    {
+      "id": "21",
+      "complaint": "हमारी गली की स्ट्रीट लाइट एक हफ्ते से बंद है",
+      "expected_category": [
+        "STREET_LIGHTING"
+      ],
+      "expected_authority": [
+        "GBA"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. GBA maintains streetlights. Same topic as a fact in the prompt.",
+      "category": "STREET_LIGHTING",
+      "authority": "GBA",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "1533",
+          "quote": "BBMP 1533",
+          "source_url": "https://ipgrs.karnataka.gov.in/",
+          "checked_at": "2026-12-26T03:29:07.740425Z"
+        }
+      ],
+      "error": null,
+      "reason": "Streetlights in Bengaluru are installed and maintained by GBA (Greater Bengaluru Authority / BBMP). The official contact for BBMP/GBA complaints is available via the iPGRS portal including helpline number 1533 and the grievance submission form.",
+      "rejected_contacts": 1,
+      "total_seconds": 7.98,
+      "is_emergency": false,
+      "ai_calls": 3,
+      "failed_ai_calls": 0,
+      "tokens": 6178
+    },
+    {
+      "id": "22",
+      "complaint": "Sewage is overflowing from a manhole in front of our gate",
+      "expected_category": [
+        "DRAINAGE",
+        "WATER_SEWAGE"
+      ],
+      "expected_authority": [
+        "BWSSB"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. Sewer lines and manholes. https://bwssb.karnataka.gov.in/en",
+      "category": "WATER_SEWAGE",
+      "authority": "BWSSB",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "1916",
+          "quote": "Helpline numbers: Call center-1916, Safa Mitra -14420",
+          "source_url": "https://bwssb.karnataka.gov.in/en",
+          "checked_at": "2026-12-26T03:29:46.583341Z"
+        }
+      ],
+      "error": null,
+      "reason": "The Bangalore Water Supply and Sewerage Board (BWSSB) is responsible for maintaining water supply and sewerage systems in Bengaluru. An overflowing manhole is a sewage issue directly handled by BWSSB, and their official helpline number is 1916 as listed on their website.",
+      "rejected_contacts": 0,
+      "total_seconds": 5.43,
+      "is_emergency": false,
+      "ai_calls": 4,
+      "failed_ai_calls": 0,
+      "tokens": 13245
+    },
+    {
+      "id": "23",
+      "complaint": "ಕುಡಿಯುವ ನೀರಿನ ಪೈಪ್ ಒಡೆದು ಎರಡು ದಿನದಿಂದ ನೀರು ರಸ್ತೆಗೆ ಹರಿಯುತ್ತಿದೆ",
+      "expected_category": [
+        "WATER_SEWAGE"
+      ],
+      "expected_authority": [
+        "BWSSB"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. Water pipe leak. https://bwssb.karnataka.gov.in/en",
+      "category": "WATER_SEWAGE",
+      "authority": "BWSSB",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "1916",
+          "quote": "Helpline numbers: Call center-1916, Safa Mitra -14420",
+          "source_url": "https://bwssb.karnataka.gov.in/en",
+          "checked_at": "2026-12-26T03:29:46.583341Z"
+        },
+        {
+          "channel": "WEB_FORM",
+          "value": "https://cms.bwssb.gov.in/",
+          "quote": "Complaint Management System (CMS)",
+          "source_url": "https://bwssb.karnataka.gov.in/en",
+          "checked_at": "2026-12-26T03:29:46.583341Z"
+        }
+      ],
+      "error": null,
+      "reason": "The issue is about a broken drinking water pipe and water leaking onto the road, which falls under the jurisdiction of the Bangalore Water Supply and Sewerage Board (BWSSB). BWSSB provides a dedicated call center helpline (1916) and a Complaint Management System (CMS) web portal for citizen complaints regarding water supply and leaks.",
+      "rejected_contacts": 0,
+      "total_seconds": 5.87,
+      "is_emergency": false,
+      "ai_calls": 4,
+      "failed_ai_calls": 0,
+      "tokens": 13487
+    },
+    {
+      "id": "24",
+      "complaint": "The traffic lights at our junction have been off since yesterday",
+      "expected_category": [
+        "TRAFFIC"
+      ],
+      "expected_authority": [
+        "BTP"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. Traffic signals. https://btp.karnataka.gov.in/165/traffic-signal-light/en",
+      "category": "TRAFFIC",
+      "authority": "BTP",
+      "contacts": [
+        {
+          "channel": "WEB_FORM",
+          "value": "https://btp.karnataka.gov.in/complaint/en",
+          "quote": "Complaint & Suggestions Complaint Type * Select About traffic signals",
+          "source_url": "https://btp.karnataka.gov.in/complaint/en",
+          "checked_at": "2026-12-26T03:31:32.305244Z"
+        }
+      ],
+      "error": null,
+      "reason": "For traffic signal failures, the responsible authority is the Bengaluru Traffic Police (BTP), and they provide an online complaint form on their official website specifically for traffic signal issues.",
+      "rejected_contacts": 0,
+      "total_seconds": 4.9,
+      "is_emergency": false,
+      "ai_calls": 4,
+      "failed_ai_calls": 0,
+      "tokens": 11759
+    },
+    {
+      "id": "25",
+      "complaint": "Bikes and autos drive the wrong way down our one way street every morning",
+      "expected_category": [
+        "TRAFFIC"
+      ],
+      "expected_authority": [
+        "BTP"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. Traffic violations. https://btp.karnataka.gov.in/complaint/en",
+      "category": "TRAFFIC",
+      "authority": "BTP",
+      "contacts": [
+        {
+          "channel": "WEB_FORM",
+          "value": "https://btp.karnataka.gov.in/complaint/en",
+          "quote": "Raise Complaint",
+          "source_url": "https://btp.karnataka.gov.in/complaint/en",
+          "checked_at": "2026-12-26T03:31:32.305244Z"
+        }
+      ],
+      "error": null,
+      "reason": "Wrong-way driving and traffic violations on public streets fall under the jurisdiction of the Bengaluru Traffic Police (BTP). Citizens can file complaints directly through their official complaint web form.",
+      "rejected_contacts": 0,
+      "total_seconds": 4.89,
+      "is_emergency": false,
+      "ai_calls": 4,
+      "failed_ai_calls": 0,
+      "tokens": 11789
+    },
+    {
+      "id": "26",
+      "complaint": "Our road was dug up for laying cables two months ago and nobody has repaired it",
+      "expected_category": [
+        "ROADS"
+      ],
+      "expected_authority": [
+        "GBA"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. City road repair; the cable owner caused it, but the road is the city's.",
+      "category": "ROADS",
+      "authority": "GBA",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "1533",
+          "quote": "BBMP 1533",
+          "source_url": "https://ipgrs.karnataka.gov.in/",
+          "checked_at": "2026-12-26T03:29:07.740425Z"
+        }
+      ],
+      "error": null,
+      "reason": "The road was dug up and left un-repaired, which is a civic infrastructure issue falling under the jurisdiction of the Greater Bengaluru Authority (GBA, formerly BBMP). Official contact details including the helpline (1533) and grievance form are available via the state's IPGRS portal.",
+      "rejected_contacts": 1,
+      "total_seconds": 10.81,
+      "is_emergency": false,
+      "ai_calls": 3,
+      "failed_ai_calls": 0,
+      "tokens": 6225
+    },
+    {
+      "id": "27",
+      "complaint": "The new speed breaker has no paint or sign and bikes keep skidding on it",
+      "expected_category": [
+        "ROADS",
+        "TRAFFIC"
+      ],
+      "expected_authority": [
+        "BTP",
+        "GBA"
+      ],
+      "your_notes": "AI draft, unsure, not yet reviewed. Traffic police ask for removal, the city does the work. https://www.deccanherald.com/india/karnataka/bengaluru/cops-plan-to-decongest-bengaluruskywalks-shift-bus-stops-3916797",
+      "category": "ROADS",
+      "authority": "GBA",
+      "contacts": [],
+      "error": null,
+      "reason": "The issue is about a road speed breaker lacking paint and warning signs, which falls under road infrastructure management handled by the Greater Bengaluru Authority (GBA) and its city corporations. Since GBA's direct grievance submission uses the state Integrated Public Grievance Redressal System (IPGRS), the official helpline and grievance form from IPGRS are provided.",
+      "rejected_contacts": 2,
+      "total_seconds": 8.6,
+      "is_emergency": false,
+      "ai_calls": 4,
+      "failed_ai_calls": 0,
+      "tokens": 12403
+    },
+    {
+      "id": "28",
+      "complaint": "Kachra gaadi ek hafte se hamari gali mein nahi aayi",
+      "expected_category": [
+        "SOLID_WASTE"
+      ],
+      "expected_authority": [
+        "BSWML"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. Hindi in English letters. Missed collection. https://bswml.karnataka.gov.in/en",
+      "category": "SOLID_WASTE",
+      "authority": "BSWML",
+      "contacts": [
+        {
+          "channel": "WEB_FORM",
+          "value": "https://bswml.karnataka.gov.in/174/register-complaint/en",
+          "quote": "Register Complaint",
+          "source_url": "https://bswml.karnataka.gov.in/174/register-complaint/en",
+          "checked_at": "2026-12-26T03:34:46.183845Z"
+        }
+      ],
+      "error": null,
+      "reason": "Solid waste management issues such as missed garbage collection are handled by Bengaluru Solid Waste Management Limited (BSWML). An official complaint registration page is available on their website.",
+      "rejected_contacts": 0,
+      "total_seconds": 6.42,
+      "is_emergency": false,
+      "ai_calls": 5,
+      "failed_ai_calls": 0,
+      "tokens": 23498
+    },
+    {
+      "id": "29",
+      "complaint": "Our electricity bill doubled this month although we were away, the meter must be faulty",
+      "expected_category": [
+        "OTHER"
+      ],
+      "expected_authority": [
+        "BESCOM"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. Electricity meter and bill. https://bescom.karnataka.gov.in/en",
+      "category": "OTHER",
+      "authority": "BESCOM",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "1912",
+          "quote": "The Helpline Number is 1912",
+          "source_url": "https://bescom.karnataka.gov.in/5/24%2A7-helpline/en",
+          "checked_at": "2026-12-26T03:36:05.770833Z"
+        }
+      ],
+      "error": null,
+      "reason": "The issue involves a faulty electricity meter and a doubled electricity bill, which is handled by the Bangalore Electricity Supply Company (BESCOM). BESCOM operates a 24x7 helpline with the number 1912 for customer grievances and support.",
+      "rejected_contacts": 0,
+      "total_seconds": 13.23,
+      "is_emergency": false,
+      "ai_calls": 4,
+      "failed_ai_calls": 0,
+      "tokens": 12597
+    },
+    {
+      "id": "30",
+      "complaint": "Voltage is so low every night that the fridge and fans stop working",
+      "expected_category": [
+        "OTHER"
+      ],
+      "expected_authority": [
+        "BESCOM"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. Power supply quality. https://bescom.karnataka.gov.in/en",
+      "category": "OTHER",
+      "authority": "BESCOM",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "1912",
+          "quote": "The Helpline Number is 1912",
+          "source_url": "https://bescom.karnataka.gov.in/5/24%2A7-helpline/en",
+          "checked_at": "2026-12-26T03:36:05.770833Z"
+        }
+      ],
+      "error": null,
+      "reason": "Low voltage levels and power supply issues are handled by the electricity supply company, BESCOM, which provides a 24x7 helpline for consumer complaints.",
+      "rejected_contacts": 0,
+      "total_seconds": 9.72,
+      "is_emergency": false,
+      "ai_calls": 5,
+      "failed_ai_calls": 1,
+      "tokens": 12571
+    },
+    {
+      "id": "31",
+      "complaint": "A metal workshop between our houses runs loud machines until midnight",
+      "expected_category": [
+        "OTHER",
+        "PUBLIC_SAFETY"
+      ],
+      "expected_authority": [
+        "IPGRS",
+        "KSPCB"
+      ],
+      "your_notes": "AI draft, unsure, not yet reviewed. KSPCB and police both act on noise; police are not in our list, so IPGRS also counts. https://www.deccanherald.com/india/karnataka/bengaluru/noise-nuisance-kspcb-notice-709345.html",
+      "category": "OTHER",
+      "authority": "KSPCB",
+      "contacts": [
+        {
+          "channel": "EMAIL",
+          "value": "ICCC.kspcb@gmail.com",
+          "quote": "For Complaints : ICCC.kspcb@gmail.com",
+          "source_url": "https://kspcb.karnataka.gov.in/index.php/contact-us-0",
+          "checked_at": "2026-12-26T03:37:43.098638Z"
+        },
+        {
+          "channel": "PHONE",
+          "value": "080 25582559",
+          "quote": "ICCC Register Grievance to PH:080 25582559",
+          "source_url": "https://kspcb.karnataka.gov.in/",
+          "checked_at": "2026-12-26T03:37:18.413495Z"
+        }
+      ],
+      "error": null,
+      "reason": "Noise pollution from commercial workshops like a metal workshop running loud machines is regulated by the Karnataka State Pollution Control Board (KSPCB). KSPCB provides official contact details including a grievance phone number and complaint email address on their website.",
+      "rejected_contacts": 0,
+      "total_seconds": 5.44,
+      "is_emergency": false,
+      "ai_calls": 4,
+      "failed_ai_calls": 0,
+      "tokens": 12603
+    },
+    {
+      "id": "32",
+      "complaint": "A dyeing unit is letting coloured chemical water into the lake at night",
+      "expected_category": [
+        "DRAINAGE",
+        "OTHER",
+        "WATER_SEWAGE"
+      ],
+      "expected_authority": [
+        "KSPCB"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. Industrial discharge. https://kspcb.karnataka.gov.in",
+      "category": "WATER_SEWAGE",
+      "authority": "KSPCB",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "080-25582559",
+          "quote": "register complaints through Phone: 080-25582559",
+          "source_url": "https://kspcb.karnataka.gov.in/node/520",
+          "checked_at": "2026-12-26T03:38:39.721155Z"
+        },
+        {
+          "channel": "EMAIL",
+          "value": "iccc.kspcb@gmail.com",
+          "quote": "/email: iccc.kspcb@gmail.com",
+          "source_url": "https://kspcb.karnataka.gov.in/node/520",
+          "checked_at": "2026-12-26T03:38:39.721155Z"
+        }
+      ],
+      "error": null,
+      "reason": "The issue involves industrial chemical discharge into a water body (lake) by a dyeing unit, which falls directly under the mandate of the Karnataka State Pollution Control Board (KSPCB) for environmental and pollution complaints.",
+      "rejected_contacts": 0,
+      "total_seconds": 5.24,
+      "is_emergency": false,
+      "ai_calls": 4,
+      "failed_ai_calls": 0,
+      "tokens": 11637
+    },
+    {
+      "id": "33",
+      "complaint": "A leopard was seen on CCTV near our layout last night",
+      "expected_category": [
+        "OTHER",
+        "PUBLIC_SAFETY"
+      ],
+      "expected_authority": [
+        "FOREST"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. Forest Department handles leopards. https://www.deccanherald.com/india/karnataka/bengaluru/leopard-sighting-don-t-panic-1169365.html",
+      "category": "PUBLIC_SAFETY",
+      "authority": "FOREST",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "1926",
+          "quote": "Helpline 1926",
+          "source_url": "https://aranya.gov.in/aranyacms/(S(glkvjqflwf2x30nvx0rfzrbc))/English/Contacts.aspx",
+          "checked_at": "2026-12-26T03:39:07.669415Z"
+        }
+      ],
+      "error": null,
+      "reason": "A leopard sighting or animal hazard in an urban or suburban layout falls under wildlife management, which is handled by the Karnataka Forest Department. The official helpline for citizen reporting and complaints regarding wildlife/forest issues is 1926 as listed on their official website.",
+      "rejected_contacts": 0,
+      "total_seconds": 5.38,
+      "is_emergency": true,
+      "ai_calls": 4,
+      "failed_ai_calls": 0,
+      "tokens": 16012
+    },
+    {
+      "id": "34",
+      "complaint": "People are cutting trees inside the reserve forest near Turahalli",
+      "expected_category": [
+        "OTHER",
+        "PUBLIC_SAFETY",
+        "TREES"
+      ],
+      "expected_authority": [
+        "FOREST"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. Reserve forest, not a street tree. https://aranya.gov.in",
+      "category": "TREES",
+      "authority": "FOREST",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "1926",
+          "quote": "Helpline 1926",
+          "source_url": "https://aranya.gov.in/aranyacms/(S(glkvjqflwf2x30nvx0rfzrbc))/English/Home.aspx",
+          "checked_at": "2026-12-26T03:39:03.259478Z"
+        }
+      ],
+      "error": null,
+      "reason": "Illegal logging inside a reserve forest falls under the jurisdiction of the Karnataka Forest Department. The official website of the Forest Department (Aranya Bhavan) provides helpline number 1926 for citizen complaints.",
+      "rejected_contacts": 1,
+      "total_seconds": 6.12,
+      "is_emergency": false,
+      "ai_calls": 4,
+      "failed_ai_calls": 0,
+      "tokens": 15751
+    },
+    {
+      "id": "35",
+      "complaint": "A pack of stray dogs chases children on their way to school",
+      "expected_category": [
+        "OTHER",
+        "PUBLIC_SAFETY"
+      ],
+      "expected_authority": [
+        "GBA"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. City runs the stray dog programme and 1533 line. https://www.deccanherald.com/india/karnataka/bengaluru/1533-helpline-to-address-community-animal-issues-3355500",
+      "category": "PUBLIC_SAFETY",
+      "authority": "GBA",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "1533",
+          "quote": "BBMP 1533",
+          "source_url": "https://ipgrs.karnataka.gov.in/",
+          "checked_at": "2026-12-26T03:29:07.740425Z"
+        }
+      ],
+      "error": null,
+      "reason": "Stray animal hazards such as stray dogs chasing children are handled by the Greater Bengaluru Authority (GBA / BBMP). The official contact listed on the Karnataka iPGRS portal for BBMP is helpline 1533, and grievances can also be filed via the state's online portal form.",
+      "rejected_contacts": 1,
+      "total_seconds": 3.68,
+      "is_emergency": true,
+      "ai_calls": 3,
+      "failed_ai_calls": 0,
+      "tokens": 6202
+    },
+    {
+      "id": "36",
+      "complaint": "The public toilet near the market is always locked and filthy",
+      "expected_category": [
+        "OTHER",
+        "SOLID_WASTE"
+      ],
+      "expected_authority": [
+        "BSWML",
+        "GBA"
+      ],
+      "your_notes": "AI draft, unsure, not yet reviewed. GBA chief gives the orders; we could not rule out BSWML. https://www.deccanherald.com/india/karnataka/bengaluru/ensure-100-cleanliness-in-public-toilets-gba-chief-commissioner-m-maheshwar-rao-3913386",
+      "category": "OTHER",
+      "authority": "GBA",
+      "contacts": [],
+      "error": null,
+      "reason": "Public toilets located near markets in Bengaluru are maintained by the Greater Bengaluru Authority (GBA, formerly BBMP). Since GBA's own portal lacks direct text, we use the Karnataka Integrated Public Grievance Redressal System (IPGRS / Praja Seve) portal, which handles citizen grievances for municipal corporations including BBMP/GBA.",
+      "rejected_contacts": 2,
+      "total_seconds": 3.93,
+      "is_emergency": false,
+      "ai_calls": 3,
+      "failed_ai_calls": 0,
+      "tokens": 6241
+    },
+    {
+      "id": "37",
+      "complaint": "Mosquitoes are everywhere and no one has come for fogging since the rains",
+      "expected_category": [
+        "OTHER"
+      ],
+      "expected_authority": [
+        "GBA"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. City health wing. No 2026 source found that says who does fogging; this follows older BBMP practice.",
+      "category": "SOLID_WASTE",
+      "authority": "GBA",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "1533",
+          "quote": "BBMP 1533",
+          "source_url": "https://ipgrs.karnataka.gov.in/",
+          "checked_at": "2026-12-26T03:29:07.740425Z"
+        }
+      ],
+      "error": null,
+      "reason": "Mosquito infestation and fogging issues in Bengaluru fall under the purview of the Greater Bengaluru Authority (GBA / BBMP). We found the official BBMP helpline number (1533) and the IPGRS grievance form on the Karnataka Integrated Public Grievance Redressal System page.",
+      "rejected_contacts": 1,
+      "total_seconds": 4.96,
+      "is_emergency": false,
+      "ai_calls": 4,
+      "failed_ai_calls": 0,
+      "tokens": 13101
+    },
+    {
+      "id": "38",
+      "complaint": "ಬಿಎಂಟಿಸಿ ಬಸ್ ನಮ್ಮ ನಿಲ್ದಾಣದಲ್ಲಿ ನಿಲ್ಲಿಸುವುದೇ ಇಲ್ಲ",
+      "expected_category": [
+        "OTHER",
+        "TRAFFIC"
+      ],
+      "expected_authority": [
+        "IPGRS"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. City bus does not stop. BMTC is not in our list, so the state portal is right.",
+      "category": "TRAFFIC",
+      "authority": "IPGRS",
+      "contacts": [],
+      "error": null,
+      "reason": "The issue relates to a BMTC bus skipping a bus stop, which falls under transport services managed by the Bangalore Metropolitan Transport Corporation (BMTC). Since BMTC's specific contact information is not available in the provided official sources, and the general IPGRS portal does not list a direct contact or web form specifically for BMTC transport grievances, the responsible authority cannot be officially contacted via the provided channels.",
+      "rejected_contacts": 0,
+      "total_seconds": 13.79,
+      "is_emergency": false,
+      "ai_calls": 4,
+      "failed_ai_calls": 0,
+      "tokens": 11992
+    },
+    {
+      "id": "39",
+      "complaint": "Illegal flex banners are tied across the footpath and block the way",
+      "expected_category": [
+        "OTHER",
+        "ROADS"
+      ],
+      "expected_authority": [
+        "GBA"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. City corporations remove them. https://newskarnataka.com/bengaluru/bengaluru-civic-bodies-remove-524-illegal-banners-and-flex-boards/21012026/",
+      "category": "OTHER",
+      "authority": "GBA",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "1533",
+          "quote": "Food and Civil Suppliers 1967 BBMP 1533",
+          "source_url": "https://ipgrs.karnataka.gov.in/",
+          "checked_at": "2026-12-26T03:29:07.740425Z"
+        }
+      ],
+      "error": null,
+      "reason": "Illegal flex banners tied across footpaths obstruct public movement and fall under the municipal corporation's jurisdiction (GBA/BBMP). The official GBA/BBMP helpline number (1533) is listed on the Karnataka Integrated Public Grievance Redressal System (IPGRS) portal.",
+      "rejected_contacts": 0,
+      "total_seconds": 9.88,
+      "is_emergency": false,
+      "ai_calls": 3,
+      "failed_ai_calls": 0,
+      "tokens": 6144
+    },
+    {
+      "id": "40",
+      "complaint": "Last night's rain uprooted a tree and it is blocking half the road",
+      "expected_category": [
+        "TREES"
+      ],
+      "expected_authority": [
+        "GBA"
+      ],
+      "your_notes": "AI draft, sure, not yet reviewed. Same topic as a fact in the prompt.",
+      "category": "TREES",
+      "authority": "GBA",
+      "contacts": [
+        {
+          "channel": "PHONE",
+          "value": "1533",
+          "quote": "Food and Civil Suppliers 1967 BBMP 1533",
+          "source_url": "https://ipgrs.karnataka.gov.in/",
+          "checked_at": "2026-12-26T03:29:07.740425Z"
+        }
+      ],
+      "error": null,
+      "reason": "Fallen trees blocking roads are handled by GBA (Greater Bengaluru Authority, formerly BBMP). The official contact for BBMP on the IPGRS portal is helpline 1533, and the general IPGRS helpline is 1902 with its grievance redressal web form.",
+      "rejected_contacts": 2,
+      "total_seconds": 4.16,
+      "is_emergency": false,
+      "ai_calls": 3,
+      "failed_ai_calls": 0,
+      "tokens": 6294
+    }
+  ]
+}

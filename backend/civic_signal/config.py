@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     llm_call_timeout_seconds: float = 20
     analysis_timeout_seconds: float = 45
     authority_timeout_seconds: float = 120
+    draft_timeout_seconds: float = 45
+    # On by default: links never point at a real authority's email, WhatsApp or phone.
+    demo_mode: bool = True
+    # example.com is reserved for documentation, so mail to it reaches nobody.
+    demo_email: str = "civicsignal-demo@example.com"
 
     @field_validator("gemini_model")
     @classmethod

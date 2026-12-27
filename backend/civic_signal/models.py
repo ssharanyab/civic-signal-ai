@@ -35,6 +35,10 @@ class ReportStatus(StrEnum):
     ANALYSIS_FAILED = "ANALYSIS_FAILED"
     AUTHORITY_FOUND = "AUTHORITY_FOUND"
     AUTHORITY_NOT_FOUND = "AUTHORITY_NOT_FOUND"
+    DRAFTED = "DRAFTED"
+    APPROVED = "APPROVED"
+    # The citizen was given a link to their own app. We cannot know whether they sent it.
+    HANDED_OVER = "HANDED_OVER"
 
 
 def new_id() -> str:
@@ -66,6 +70,7 @@ class Report(Base):
     not_emergency: Mapped[bool] = mapped_column(default=False)
     analysis: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     authority: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    draft: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=now, onupdate=now)
 

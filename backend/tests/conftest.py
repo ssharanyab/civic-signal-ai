@@ -9,7 +9,7 @@ from PIL import Image
 
 from civic_signal.api import create_app
 from civic_signal.config import Settings
-from civic_signal.schemas import AuthorityResult, IntakeResult, OfficialContact
+from civic_signal.schemas import AuthorityResult, DraftText, IntakeResult, OfficialContact
 
 BACKEND = Path(__file__).resolve().parents[1]
 
@@ -71,6 +71,23 @@ class FakeFinder:
         return self.outcome
 
 
+class FakeDrafter:
+    """MOCK: stands in for the Communication agent."""
+
+    def __init__(self):
+        self.outcome = DraftText(subject="Mock subject", body="Mock body.")
+
+    async def draft(self, issue, words, authority):
+        if isinstance(self.outcome, Exception):
+            raise self.outcome
+        return self.outcome
+
+
+@pytest.fixture
+def drafter():
+    return FakeDrafter()
+
+
 @pytest.fixture
 def finder():
     return FakeFinder()
@@ -80,6 +97,8 @@ def finder():
 def settings(tmp_path):
     return Settings(
         gemini_api_key="",
+        demo_mode=True,
+        demo_email="demo@example.com",
         database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}",
         media_dir=tmp_path / "media",
     )
@@ -101,8 +120,8 @@ def analyser():
 
 
 @pytest.fixture
-def client(settings, migrated, analyser, finder):
-    with TestClient(create_app(settings, analyser, finder)) as test_client:
+def client(settings, migrated, analyser, finder, drafter):
+    with TestClient(create_app(settings, analyser, finder, drafter)) as test_client:
         yield test_client
 
 

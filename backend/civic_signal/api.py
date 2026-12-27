@@ -13,15 +13,27 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from .agent import build_intake_agent
 from .authority import AuthorityFinder, Finder, in_area
+from .communication import CommunicationAgent, Drafter, handover, write_draft
 from .config import Settings
 from .database import make_engine
 from .intake import AdkAnalyser, Analyser, Media, UnconfiguredAnalyser
 from .llm import AgentError
 from .media import MAX_FILES, MAX_TOTAL_BYTES, CheckedMedia, MediaError, check_media
-from .models import Attachment, Event, Report, ReportStatus, new_id
+from .models import Attachment, Event, Report, ReportStatus, new_id, now
 from .official_web import OfficialWeb
 from .safety import looks_like_emergency
-from .schemas import ClarificationIn, EmergencyNotice, IntakeResult, ReportOut
+from .schemas import (
+    ApprovalIn,
+    AuthorityResult,
+    ClarificationIn,
+    Draft,
+    DraftEdit,
+    EmergencyNotice,
+    HandoverIn,
+    HandoverOut,
+    IntakeResult,
+    ReportOut,
+)
 
 logger = logging.getLogger("civic_signal")
 
@@ -49,6 +61,7 @@ def create_app(
     settings: Settings | None = None,
     analyser: Analyser | None = None,
     finder: Finder | None = None,
+    drafter: Drafter | None = None,
 ) -> FastAPI:
     _show_logs()
     settings = settings or Settings()
@@ -59,6 +72,8 @@ def create_app(
             logger.warning("GEMINI_API_KEY is empty: reports are saved but not analysed")
             analyser = UnconfiguredAnalyser()
     finder = finder or AuthorityFinder(OfficialWeb(), settings.authority_timeout_seconds)
+    if drafter is None and settings.gemini_api_key:
+        drafter = CommunicationAgent(settings.draft_timeout_seconds)
     engine = make_engine(settings.database_url)
 
     @asynccontextmanager
@@ -75,7 +90,7 @@ def create_app(
     async def limit_body(request: Request, call_next):
         # Refuse oversized uploads before reading them. Chunked bodies declare no length,
         # so require one.
-        if request.method == "POST":
+        if request.method in {"POST", "PUT"}:
             length = request.headers.get("content-length")
             if length is None and "transfer-encoding" in request.headers:
                 return JSONResponse({"detail": "Content-Length is required."}, 411)
@@ -194,7 +209,84 @@ def create_app(
         session.commit()
         return _to_out(report)
 
+    @app.post("/reports/{report_id}/draft")
+    async def draft_complaint(session: SessionDep, report: ReportDep) -> ReportOut:
+        # Allowed again after a draft, so the citizen can ask for a new one.
+        if report.status not in {ReportStatus.AUTHORITY_FOUND, ReportStatus.DRAFTED}:
+            raise HTTPException(409, "This report is not ready for a draft.")
+        version = report.draft["version"] + 1 if report.draft else 1
+        draft = await write_draft(drafter, report, version)
+        details = {"written_by": draft.written_by, "code": draft.ai_problem}
+        _save_draft(session, report, draft, "DRAFT_CREATED", details)
+        return _to_out(report)
+
+    @app.put("/reports/{report_id}/draft")
+    def edit_draft(session: SessionDep, report: ReportDep, body: DraftEdit) -> ReportOut:
+        current = _current_draft(report, body.version)
+        subject, text = " ".join(body.subject.split()), body.body.strip()
+        if not subject or not text:
+            raise HTTPException(422, "The subject and the complaint cannot be empty.")
+        draft = Draft(subject=subject, body=text, version=current.version + 1, written_by="CITIZEN")
+        # Any change cancels an earlier approval.
+        _save_draft(session, report, draft, "DRAFT_EDITED", {})
+        return _to_out(report)
+
+    @app.post("/reports/{report_id}/approve")
+    def approve_draft(session: SessionDep, report: ReportDep, body: ApprovalIn) -> ReportOut:
+        draft = _current_draft(report, body.version)
+        if report.status != ReportStatus.DRAFTED:
+            raise HTTPException(409, "This draft is already approved.")
+        report.draft = draft.model_copy(update={"approved_at": now()}).model_dump(mode="json")
+        report.status = ReportStatus.APPROVED
+        report.events.append(
+            Event(type="DRAFT_APPROVED_BY_CITIZEN", details={"version": draft.version})
+        )
+        session.commit()
+        return _to_out(report)
+
+    @app.post("/reports/{report_id}/handover")
+    def hand_over(session: SessionDep, report: ReportDep, body: HandoverIn) -> HandoverOut:
+        # Allowed again after a handover, because the citizen may try a second contact.
+        if report.status not in {ReportStatus.APPROVED, ReportStatus.HANDED_OVER}:
+            raise HTTPException(409, "Approve the complaint first.")
+        contacts = AuthorityResult.model_validate(report.authority).contacts
+        if body.contact >= len(contacts):
+            raise HTTPException(422, "There is no such contact.")
+        contact = contacts[body.contact]
+        out = handover(
+            contact,
+            Draft.model_validate(report.draft),
+            settings.demo_email if settings.demo_mode else None,
+        )
+        report.status = ReportStatus.HANDED_OVER
+        report.events.append(
+            Event(type="HANDED_OVER", details={"channel": contact.channel, "demo": out.demo})
+        )
+        session.commit()
+        return out
+
     return app
+
+
+def _current_draft(report: Report, version: int) -> Draft:
+    if report.status not in {
+        ReportStatus.DRAFTED,
+        ReportStatus.APPROVED,
+        ReportStatus.HANDED_OVER,
+    }:
+        raise HTTPException(409, "This report has no draft yet.")
+    draft = Draft.model_validate(report.draft)
+    if draft.version != version:
+        raise HTTPException(409, "The draft has changed. Please read the latest version.")
+    return draft
+
+
+def _save_draft(session: Session, report: Report, draft: Draft, event: str, details: dict) -> None:
+    report.draft = draft.model_dump(mode="json")
+    report.status = ReportStatus.DRAFTED
+    # The history keeps the version, never the text.
+    report.events.append(Event(type=event, details={"version": draft.version} | details))
+    session.commit()
 
 
 def _show_logs() -> None:
@@ -288,4 +380,8 @@ def _message(report: Report) -> str | None:
         return "Your report is saved, but this step did not work. Please try again later."
     if report.status == ReportStatus.AUTHORITY_NOT_FOUND:
         return "We could not find an official contact, so we are not showing a guess."
+    if report.status == ReportStatus.DRAFTED:
+        return "Please read the draft and correct anything wrong. Nothing is sent for you."
+    if report.status == ReportStatus.HANDED_OVER:
+        return "Handed over to your own app. We cannot see whether you sent it."
     return None

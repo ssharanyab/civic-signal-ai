@@ -80,6 +80,48 @@ class AuthorityResult(BaseModel):
     rejected_contacts: int = Field(description="Contacts the AI gave that failed the check")
 
 
+class DraftText(BaseModel):
+    """What the Communication agent returns, and what the citizen may edit."""
+
+    subject: str = Field(min_length=1, max_length=150)
+    body: str = Field(min_length=1, max_length=4000)
+
+
+class Draft(DraftText):
+    # Room for the lines the app adds around the AI's text.
+    body: str = Field(min_length=1, max_length=5000)
+    # Goes up with every change, so approval always refers to one exact text.
+    version: int
+    written_by: Literal["AI", "TEMPLATE", "CITIZEN"]
+    ai_problem: str | None = Field(default=None, description="Why the template was used")
+    approved_at: datetime | None = None
+
+
+class DraftEdit(BaseModel):
+    subject: str = Field(min_length=1, max_length=150)
+    body: str = Field(min_length=1, max_length=5000)
+    version: int = Field(description="The version the citizen was editing")
+
+
+class ApprovalIn(BaseModel):
+    version: int = Field(description="The version the citizen read")
+
+
+class HandoverIn(BaseModel):
+    contact: int = Field(ge=0, description="Position in authority.contacts")
+
+
+class HandoverOut(BaseModel):
+    channel: Channel
+    official_contact: str
+    source_url: str
+    link: str | None = Field(description="Opens the citizen's own app. Null when not available.")
+    subject: str
+    body: str
+    demo: bool
+    note: str
+
+
 class EmergencyNotice(BaseModel):
     call: str = "112"
     message: str = (
@@ -118,6 +160,7 @@ class ReportOut(BaseModel):
     longitude: float
     analysis: IntakeResult | None
     authority: AuthorityResult | None
+    draft: Draft | None
     # Always present, whatever the rules or the AI decide.
     safety_notice: str = "In danger? Call 112 now."
     emergency: EmergencyNotice | None = None

@@ -1,0 +1,9 @@
+# Allow only what the image needs, so keys and citizens' reports can never be copied in.
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!migrations
+!certs
+!civic_signal
+**/__pycache__
